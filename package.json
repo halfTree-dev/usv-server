@@ -1,0 +1,18 @@
+{
+  "name": "usv-server",
+  "version": "1.0.0",
+  "description": "该项目是一个无人船管理系统，通过提供一个用户友好的界面，允许用户监控和控制无人船的状态和行为。",
+  "main": "index.js",
+  "scripts": {
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "install:all": "npm install && cd client && npm install && cd ../server && npm install"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
