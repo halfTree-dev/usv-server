@@ -1,0 +1,7 @@
+{
+    "register_topic": "usv/register/",
+    "command_topic": "usv/command/+",
+    "status_topic": "usv/status/+",
+    "watchdog_timeout": 15000,
+    "watchdog_send_interval": 3000
+}

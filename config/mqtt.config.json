@@ -1,0 +1,7 @@
+{
+    "broker": "t6b3b12f.ala.cn-hangzhou.emqxsl.cn",
+    "port": 8883,
+    "cert_path": "../cert/emqxsl-ca.crt",
+    "user_name": "usv",
+    "password_env_name": "MQTT_PASS"
+}
