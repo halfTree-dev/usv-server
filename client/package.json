@@ -9,12 +9,16 @@
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.21",
     "@vitejs/plugin-vue": "^6.0.4",
     "typescript": "~5.9.3",
     "vite": "^7.3.1"
   },
   "dependencies": {
+    "echarts": "^6.0.0",
+    "leaflet": "^1.9.4",
     "pinia": "^3.0.4",
+    "vue-echarts": "^8.0.1",
     "vue-router": "^4.6.4"
   }
 }

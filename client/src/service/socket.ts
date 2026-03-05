@@ -41,12 +41,20 @@ class SocketClient {
             if (payload.client_id === this.currentUsvId) {
                 console.debug(`Received status update for USV ${payload.client_id}:`, payload.data);
                 this.store.updateCurrentUsvData(payload.data);
+                this.store.appendTrendsFromStatus(payload.client_id, payload.data);
             }
         });
 
         this.socket.on("usv_lock_update", (payload: { client_id: string, data: { lockHolderSocketId: string | null } }) => {
             if (payload.client_id === this.currentUsvId) {
                 this.store.updateLockStatus(payload.data.lockHolderSocketId);
+            }
+        });
+
+        this.socket.on("usv_recorded_data", (payload: { client_id: string, data: any }) => {
+            if (payload.client_id === this.currentUsvId) {
+                console.info(`Received recorded data for USV ${payload.client_id}:`);
+                this.store.updateRecordedData(payload.client_id, payload.data);
             }
         });
 
@@ -93,6 +101,18 @@ class SocketClient {
 
     public releaseControl(usvID: string) {
         this.socket.emit("release_control", usvID);
+    }
+
+    public sendUserCommand(usvID: string, command_type: string, parameters: object) {
+        const command = {
+            "command_type": command_type,
+            "parameters": parameters
+        };
+        this.socket.emit("user_command", { client_id: usvID, ...command });
+    }
+
+    public requestRecordedData(usvID: string) {
+        this.socket.emit("request_recorded_data", usvID);
     }
 }
 

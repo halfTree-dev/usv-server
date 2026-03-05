@@ -2,7 +2,8 @@ import { USVStatus } from "./status";
 import { merge } from "lodash";
 
 import mqttService from "../service/mqtt";
-import socketService from "../service/socket";
+import databaseService from "../service/database";
+import socketService from "../service/socket"
 import logger from "../utils/logger";
 
 interface ControlLock {
@@ -70,12 +71,34 @@ class Processor {
                 socket.emit("control_denied", { client_id: usvID });
             }
         });
+        socketService.on("client_user_command", (clientID: string, commandType: string, parameters: object) => {
+            this.handleUserCommand(clientID, commandType, parameters);
+        });
         socketService.on("client_release_control", (usvID: string, socketId: string) => {
             this.releaseControl(usvID, socketId);
         });
         socketService.on("client_disconnected", (socketId: string) => {
             this.releaseControlBySocket(socketId);
         });
+    }
+
+    handleUserCommand(clientID: string, commandType: string, parameters: object) {
+        if (!this.activeUSVIDs.has(clientID) || !this.usvLocks.has(clientID)) {
+            logger.warn(`Received user command for USV=${clientID} without active lock. Command ignored.`);
+            return;
+        }
+        logger.info(`Received user command for USV=${clientID}: ${commandType} with parameters:`, parameters);
+        let usvCommandTopic = this.commandTopic.replace("+", clientID);
+        const commandMessage = JSON.stringify({
+            "action_type": "control_command",
+            "client_id": clientID,
+            "timestamp": Date.now(),
+            "command": {
+                "command_type": commandType,
+                "parameters": parameters
+            }
+        });
+        mqttService.publish(usvCommandTopic, commandMessage);
     }
 
     handleMessage(topic: string, message: string) {
@@ -124,6 +147,8 @@ class Processor {
             merge(status.batteryData, data.battery_data);
         }
         status.lastUpdateTime = Date.now();
+
+        databaseService.pushStatusToCache(usvID, status);
 
         this.notifyListUpdate();
         socketService.broadcastUSVStatus(usvID, status);

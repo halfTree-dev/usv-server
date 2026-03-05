@@ -3,6 +3,7 @@ import http from "http";
 import mqttService from "./service/mqtt";
 import processor from "./manager/processor";
 import socketService from "./service/socket";
+import databaseService from "./service/database";
 import dotenv from 'dotenv'
 import logger from "./utils/logger";
 
@@ -12,6 +13,7 @@ const app = express();
 const server = http.createServer(app);
 
 socketService.init(server);
+databaseService.init();
 mqttService.init();
 processor.init();
 

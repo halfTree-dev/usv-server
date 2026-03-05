@@ -1,6 +1,7 @@
 import { Server, Socket } from "socket.io";
 import { Server as HttpServer } from "http";
 import { EventEmitter } from "events";
+import logger from "../utils/logger";
 
 class SocketService extends EventEmitter {
     private io: Server | null = null;
@@ -31,6 +32,17 @@ class SocketService extends EventEmitter {
                 this.emit("client_leave_usv_room", usvID, socket);
             });
 
+            socket.on("user_command", (payload: object) => {
+                const clientID = (payload as any).client_id;
+                const commandType = (payload as any).command_type;
+                const parameters = (payload as any).parameters;
+                if (!clientID || !commandType) {
+                    logger.warn("Received invalid user_command payload:", payload);
+                    return;
+                }
+                this.emit("client_user_command", clientID, commandType, parameters);
+            })
+
             socket.on("request_control", (usvID: string) => {
                 this.emit("client_request_control", usvID, socket);
             });
@@ -38,6 +50,10 @@ class SocketService extends EventEmitter {
             socket.on("release_control", (usvID: string) => {
                 this.emit("client_release_control", usvID, socket.id);
             });
+
+            socket.on("request_recorded_data", (usvID: string) => {
+                this.emit("request_recorded_data", usvID);
+             });
 
             socket.on("disconnect", () => {
                 console.log(`Socket disconnected: ${socket.id}`);
@@ -61,6 +77,12 @@ class SocketService extends EventEmitter {
     public broadcastLockStatus(usvID: string, lock: any) {
         if (this.io) {
             this.io.to(`usv_${usvID}`).emit("usv_lock_update", { client_id: usvID, data: lock });
+        }
+    }
+
+    public boardcastUSVRecordedData(usvID: string, data: any) {
+        if (this.io) {
+            this.io.to(`usv_${usvID}`).emit("usv_recorded_data", { client_id: usvID, data: data });
         }
     }
 }
