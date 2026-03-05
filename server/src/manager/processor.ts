@@ -85,7 +85,7 @@ class Processor {
                 this.doRegister(payload.client_id);
             }
         }
-        if (topic === this.statusTopic) {
+        if (topic.startsWith(this.statusTopic.replace("+", ""))) {
             const payload = JSON.parse(message);
             this.updateStatus(payload.client_id, payload);
         }
@@ -110,14 +110,21 @@ class Processor {
     updateStatus(usvID: string, payload: any) {
         const status = this.usvStatus.get(usvID);
         if (!status) return;
+
         const data = payload.data;
-        for (const key of ['motorData', 'gnssData', 'batteryData']) {
-            if (data[key]) {
-                const lodash = require('lodash');
-                lodash.merge((status as any)[key], data[key]);
-            }
+        if (!data) return;
+
+        if (data.motor_data) {
+            merge(status.motorData, data.motor_data);
+        }
+        if (data.gnss_data) {
+            merge(status.gnssData, data.gnss_data);
+        }
+        if (data.battery_data) {
+            merge(status.batteryData, data.battery_data);
         }
         status.lastUpdateTime = Date.now();
+
         this.notifyListUpdate();
         socketService.broadcastUSVStatus(usvID, status);
     }

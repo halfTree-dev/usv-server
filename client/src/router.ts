@@ -15,8 +15,8 @@ export const router = createRouter({
     history: createWebHistory(),
     routes: [
         { path: '/', component: SelectMenu },
-        { 
-            path: '/control/:id', 
+        {
+            path: '/control/:id',
             component: ControlPanel,
             children: [
                 { path: '', redirect: 'overview' },

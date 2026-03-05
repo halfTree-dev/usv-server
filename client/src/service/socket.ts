@@ -39,6 +39,7 @@ class SocketClient {
 
         this.socket.on("usv_status_update", (payload: { client_id: string, data: any }) => {
             if (payload.client_id === this.currentUsvId) {
+                console.debug(`Received status update for USV ${payload.client_id}:`, payload.data);
                 this.store.updateCurrentUsvData(payload.data);
             }
         });

@@ -2,10 +2,19 @@
   <div>
     <h2>电机状态</h2>
     <div v-if="motorData">
-      <div v-for="(motor, key) in motorData" :key="key">
-        <h3>{{ key }}</h3>
-        <p>Set Speed: {{ motor.set_speed }}</p>
-        <p>Actual Speed: {{ motor.actual_speed }}</p>
+      <div v-if="motorData.started">电机已启动</div>
+      <div v-else>电机未启动</div>
+
+      <div>
+        <h3>电机1</h3>
+        <p>设定速度: {{ motorData.motor1.set_speed }}</p>
+        <p>实际速度: {{ motorData.motor1.actual_speed }}</p>
+      </div>
+
+      <div>
+        <h3>电机2</h3>
+        <p>设定速度: {{ motorData.motor2.set_speed }}</p>
+        <p>实际速度: {{ motorData.motor2.actual_speed }}</p>
       </div>
     </div>
     <div v-else>暂无数据</div>

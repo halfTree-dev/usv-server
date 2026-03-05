@@ -21,6 +21,6 @@ import { useAppStore } from '../../stores';
 const store = useAppStore();
 
 const lastUpdateDate = computed(() => {
-    (store.currentUsvData && store.currentUsvData.lastUpdateTime) ? new Date(store.currentUsvData.lastUpdateTime).toLocaleString() : '暂无数据';
+    return (store.currentUsvData && store.currentUsvData.lastUpdateTime) ? new Date(store.currentUsvData.lastUpdateTime).toLocaleString() : '暂无数据';
 });
 </script>

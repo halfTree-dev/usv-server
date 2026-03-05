@@ -38,11 +38,11 @@ class MQTTService extends EventEmitter {
         });
 
         this.client.on("error", (err) => {
-            logger.error("MQTT connection error: %s", err);
+            logger.error(`MQTT connection error: ${err}`);
         });
 
         this.client.on("message", (topic, message) => {
-            logger.debug("MQTT received message on topic %s: %s", topic, message.toString());
+            logger.debug(`MQTT received message on topic ${topic}: ${message.toString()}`);
             this.emit("receive_mqtt_message", topic, message.toString());
         });
     }
@@ -50,19 +50,19 @@ class MQTTService extends EventEmitter {
     public publish(topic: string, message: string | Buffer) {
         if (!this.client) { return; }
         this.client.publish(topic, message);
-        logger.debug("MQTT published message on topic %s: %s", topic, message.toString());
+        logger.debug(`MQTT published message on topic ${topic}: ${message.toString()}`);
     }
 
     public subscribe(topic: string) {
         if (!this.client) { return; }
         this.client.subscribe(topic);
-        logger.debug("MQTT subscribed to topic %s", topic);
+        logger.info(`MQTT subscribed to topic ${topic}`);
     }
 
     public unsubscribe(topic: string) {
         if (!this.client) { return; }
         this.client.unsubscribe(topic);
-        logger.debug("MQTT unsubscribed from topic %s", topic);
+        logger.info(`MQTT unsubscribed from topic ${topic}`);
     }
 }
 
