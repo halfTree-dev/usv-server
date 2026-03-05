@@ -7,6 +7,7 @@ export class USVStatus {
 
     constructor() {
         this.motorData = {
+            "started": false,
             "motor1": {
                 "set_speed": 0,
                 "actual_speed": 0

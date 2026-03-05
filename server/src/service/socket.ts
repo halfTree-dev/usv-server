@@ -31,19 +31,16 @@ class SocketService extends EventEmitter {
                 this.emit("client_leave_usv_room", usvID, socket);
             });
 
-            // Control lock: client requests to acquire control
             socket.on("request_control", (usvID: string) => {
                 this.emit("client_request_control", usvID, socket);
             });
 
-            // Control lock: client voluntarily releases control
             socket.on("release_control", (usvID: string) => {
                 this.emit("client_release_control", usvID, socket.id);
             });
 
             socket.on("disconnect", () => {
                 console.log(`Socket disconnected: ${socket.id}`);
-                // Treat disconnect as releasing all locks held by this socket
                 this.emit("client_disconnected", socket.id);
             });
         });
