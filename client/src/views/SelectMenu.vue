@@ -1,24 +1,24 @@
 <template>
-  <div>
+  <div class="select-page">
     <h2>无人船选择菜单</h2>
-    <table>
+    <table class="usv-table">
       <thead>
         <tr>
-          <th>Client ID</th>
-          <th>Last Seen</th>
-          <th>Action</th>
+          <th>无人船 ID</th>
+          <th>上一次数据更新</th>
+          <th>操作</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="usv in appStore.usvList" :key="usv.client_id">
           <td>{{ usv.client_id }}</td>
           <td>{{ new Date(usv.lastUpdate).toLocaleString() }}</td>
-          <td>
+          <td class="actions-cell">
             <button @click="$router.push(`/control/${usv.client_id}/overview`)">
-                Data
+                总览
             </button>
             <button @click="$router.push(`/control/${usv.client_id}/control`)">
-                Control
+                控制
             </button>
           </td>
         </tr>
@@ -36,13 +36,22 @@ const appStore = useAppStore();
 </script>
 
 <style scoped>
-table {
-  width: 100%;
-  border-collapse: collapse;
+.select-page {
+  width: min(1100px, 94vw);
+  margin: 28px auto;
+  padding: 18px;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  background: #0d1117;
 }
-th, td {
-  border: 1px solid #ccc;
-  padding: 8px;
-  text-align: left;
+
+.usv-table {
+  margin-top: 12px;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 </style>

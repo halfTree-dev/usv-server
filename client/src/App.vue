@@ -6,5 +6,10 @@ import { RouterView } from 'vue-router'
   <router-view></router-view>
 </template>
 
-<style scoped>
+<style>
+footer {
+  text-align: center;
+  padding: 16px;
+  color: #888;
+}
 </style>

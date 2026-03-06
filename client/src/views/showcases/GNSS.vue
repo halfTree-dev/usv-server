@@ -2,13 +2,15 @@
   <div>
     <h2>GNSS</h2>
     <div v-if="gnssData">
-      <p>UTC 时间: {{ gnssData.utc_time }}</p>
-      <p>纬度: {{ gnssData.latitude }} {{ gnssData.latitude_dir }}</p>
-      <p>经度: {{ gnssData.longitude }} {{ gnssData.longitude_dir }}</p>
-      <p>GPS 定位状态: {{ gnssData.gps_status }}</p>
-      <p>卫星数量: {{ gnssData.satellites }}</p>
-      <p>HDOP: {{ gnssData.hdop }}</p>
-      <p>海拔高度: {{ gnssData.altitude }}</p>
+      <div class="data-grid">
+        <div class="data-item">UTC 时间: {{ gnssData.utc_time }}</div>
+        <div class="data-item">纬度: {{ gnssData.latitude }} {{ gnssData.latitude_dir }}</div>
+        <div class="data-item">经度: {{ gnssData.longitude }} {{ gnssData.longitude_dir }}</div>
+        <div class="data-item">GPS 定位状态: {{ gnssData.gps_status }}</div>
+        <div class="data-item">卫星数量: {{ gnssData.satellites }}</div>
+        <div class="data-item">HDOP: {{ gnssData.hdop }}</div>
+        <div class="data-item">海拔高度: {{ gnssData.altitude }}</div>
+      </div>
     </div>
 
     <div>
@@ -122,6 +124,20 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.data-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.data-item {
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
 .map {
   width: 100%;
   height: 360px;
@@ -137,5 +153,11 @@ onBeforeUnmount(() => {
   background: #2563eb;
   border: 2px solid #fff;
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35);
+}
+
+@media (max-width: 900px) {
+  .data-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

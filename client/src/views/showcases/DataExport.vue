@@ -2,28 +2,30 @@
   <div>
     <h2>数据情况</h2>
     <h3>趋势图</h3>
-    <LineTrendChart
-      title="电机1 实际转速趋势"
-      y-axis-name="转速"
-      :series="motor1ActualSeries"
-    />
-    <LineTrendChart
-      title="电机2 实际转速趋势"
-      y-axis-name="转速"
-      :series="motor2ActualSeries"
-    />
-    <LineTrendChart
-      title="电池1 SOC 趋势"
-      y-axis-name="SOC(%)"
-      :series="battery1Series"
-    />
-    <LineTrendChart
-      title="电池2 SOC 趋势"
-      y-axis-name="SOC(%)"
-      :series="battery2Series"
-    />
+    <div class="chart-grid">
+      <LineTrendChart
+        title="电机1 转速-时间折线图"
+        y-axis-name="转速"
+        :series="motor1ActualSeries"
+      />
+      <LineTrendChart
+        title="电机2 转速-时间折线图"
+        y-axis-name="转速"
+        :series="motor2ActualSeries"
+      />
+      <LineTrendChart
+        title="电池1 SOC 趋势"
+        y-axis-name="SOC(%)"
+        :series="battery1Series"
+      />
+      <LineTrendChart
+        title="电池2 SOC 趋势"
+        y-axis-name="SOC(%)"
+        :series="battery2Series"
+      />
+    </div>
   </div>
-  <div>
+  <div class="actions-row">
     <button @click="requestRecordedData">请求历史数据</button>
     <button @click="exportAll">导出所有数据 CSV</button>
   </div>
@@ -43,12 +45,18 @@ const usvId = computed(() => route.params.id as string);
 
 const motor1ActualSeries = computed(() => {
     const cache = store.timeSeriesByUsvId[usvId.value];
-    return [{ name: '实际转速', points: cache?.motor.motor1ActualSpeed ?? [] }];
+    return [
+      { name: '设定转速', points: cache?.motor.motor1SetSpeed ?? [] },
+      { name: '实际转速', points: cache?.motor.motor1ActualSpeed ?? [] }
+    ];
 });
 
 const motor2ActualSeries = computed(() => {
     const cache = store.timeSeriesByUsvId[usvId.value];
-    return [{ name: '实际转速', points: cache?.motor.motor2ActualSpeed ?? [] }];
+    return [
+      { name: '设定转速', points: cache?.motor.motor2SetSpeed ?? [] },
+      { name: '实际转速', points: cache?.motor.motor2ActualSpeed ?? [] }
+    ];
 });
 
 const battery1Series = computed(() => {
@@ -139,3 +147,23 @@ function exportAll() {
   URL.revokeObjectURL(url);
 }
 </script>
+
+<style scoped>
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.actions-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (max-width: 1100px) {
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

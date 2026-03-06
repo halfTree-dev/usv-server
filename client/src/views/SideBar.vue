@@ -1,6 +1,7 @@
 <template>
   <div class="sidebar">
-    <h3>Data Panel</h3>
+    <img src="../assets/logo.png" alt="Logo" style="width: 100%; margin-bottom: 16px;" />
+    <h3>选项菜单</h3>
     <ul>
       <li><router-link :to="`overview`">总览</router-link></li>
       <li><router-link :to="`control`">控制</router-link></li>
@@ -15,24 +16,41 @@
 
 <style scoped>
 .sidebar {
-  width: 200px;
-  background-color: #f0f0f0;
-  padding: 10px;
-  height: 100vh;
+  width: 100%;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 12px;
 }
+
+h3 {
+  margin-bottom: 10px;
+}
+
 ul {
   list-style: none;
   padding: 0;
+  margin: 0;
 }
+
 li {
-  margin: 10px 0;
+  margin: 6px 0;
 }
+
 a {
-  text-decoration: none;
-  color: #333;
+  display: block;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: #c9d1d9;
 }
+
+a:hover {
+  background: #21262d;
+}
+
 a.router-link-active {
-  font-weight: bold;
-  color: #007bff;
+  font-weight: 600;
+  color: #f0f6fc;
+  background: #1f6feb;
 }
 </style>
