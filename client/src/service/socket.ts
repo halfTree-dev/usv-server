@@ -58,6 +58,10 @@ class SocketClient {
             }
         });
 
+        this.socket.on("camera_frame_update", (payload: { client_id: string, data: { timestamp: number, imageBase64: string, mimeType: string } }) => {
+            this.store.updateCameraFrame(payload.client_id, payload.data);
+        });
+
         this.socket.on("disconnect", () => {
             console.log("Disconnected from server");
             this.store.setMySocketId('');

@@ -80,6 +80,12 @@ class SocketService extends EventEmitter {
         }
     }
 
+    public broadcastCameraFrame(usvID: string, data: any) {
+        if (this.io) {
+            this.io.to(`usv_${usvID}`).emit("camera_frame_update", { client_id: usvID, data: data });
+        }
+    }
+
     public boardcastUSVRecordedData(usvID: string, data: any) {
         if (this.io) {
             this.io.to(`usv_${usvID}`).emit("usv_recorded_data", { client_id: usvID, data: data });

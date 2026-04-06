@@ -83,6 +83,9 @@ class Processor {
     }
 
     handleUserCommand(clientID: string, commandType: string, parameters: object) {
+        if (commandType === "camera_control") {
+            return;
+        }
         if (!this.activeUSVIDs.has(clientID) || !this.usvLocks.has(clientID)) {
             logger.warn(`Received user command for USV=${clientID} without active lock. Command ignored.`);
             return;
@@ -101,17 +104,22 @@ class Processor {
         mqttService.publish(usvCommandTopic, commandMessage);
     }
 
-    handleMessage(topic: string, message: string) {
+    handleMessage(topic: string, message: Buffer | string) {
+        const messageText = Buffer.isBuffer(message) ? message.toString("utf8") : message;
         if (topic === this.registerTopic) {
-            const payload = JSON.parse(message);
+            const payload = JSON.parse(messageText);
             if (payload.client_id) {
                 this.doRegister(payload.client_id);
             }
         }
         if (topic.startsWith(this.statusTopic.replace("+", ""))) {
-            const payload = JSON.parse(message);
+            const payload = JSON.parse(messageText);
             this.updateStatus(payload.client_id, payload);
         }
+    }
+
+    canExecuteCommand(clientID: string) {
+        return this.activeUSVIDs.has(clientID) && this.usvLocks.has(clientID);
     }
 
     doRegister(usvID: string) {

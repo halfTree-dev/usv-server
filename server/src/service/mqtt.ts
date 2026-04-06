@@ -1,7 +1,7 @@
 import mqtt from "mqtt";
 import { EventEmitter } from "events";
 import fs from "fs";
-import { v4 as uuidv4, v4 } from "uuid";
+import { v4 as uuidv4 } from "uuid";
 
 import logger from "../utils/logger";
 
@@ -42,8 +42,8 @@ class MQTTService extends EventEmitter {
         });
 
         this.client.on("message", (topic, message) => {
-            logger.debug(`MQTT received message on topic ${topic}: ${message.toString()}`);
-            this.emit("receive_mqtt_message", topic, message.toString());
+            logger.debug(`MQTT received message on topic ${topic}: ${message.toString("utf8")}`);
+            this.emit("receive_mqtt_message", topic, message);
         });
     }
 

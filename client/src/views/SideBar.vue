@@ -8,6 +8,7 @@
       <li><router-link :to="`motor`">电机</router-link></li>
       <li><router-link :to="`battery`">电池</router-link></li>
       <li><router-link :to="`gnss`">GNSS</router-link></li>
+      <li><router-link :to="`camera`">摄像头</router-link></li>
       <li><router-link :to="`log`">日志</router-link></li>
       <li><router-link :to="`export`">数据导出</router-link></li>
     </ul>

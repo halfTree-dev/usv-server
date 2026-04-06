@@ -8,6 +8,7 @@ import Control from './views/showcases/Control.vue'
 import Motor from './views/showcases/Motor.vue'
 import Battery from './views/showcases/Battery.vue'
 import GNSS from './views/showcases/GNSS.vue'
+import Camera from './views/showcases/Camera.vue'
 import Log from './views/showcases/Log.vue'
 import DataExport from './views/showcases/DataExport.vue'
 
@@ -25,6 +26,7 @@ export const router = createRouter({
                 { path: 'motor', component: Motor },
                 { path: 'battery', component: Battery },
                 { path: 'gnss', component: GNSS },
+                { path: 'camera', component: Camera },
                 { path: 'log', component: Log },
                 { path: 'export', component: DataExport }
             ]

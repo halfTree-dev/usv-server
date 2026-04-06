@@ -22,6 +22,12 @@ export interface BatteryTrendCache {
     battery2Soc: TrendPoint[];
 }
 
+export interface CameraFrameCache {
+    timestamp: number;
+    imageBase64: string;
+    mimeType: string;
+}
+
 export interface USVTimeSeriesCache {
     motor: MotorTrendCache;
     battery: BatteryTrendCache;
@@ -56,6 +62,7 @@ export const useAppStore = defineStore('app', {
         mySocketId: '' as string,
         lockHolderSocketId: null as string | null,
         timeSeriesByUsvId: {} as Record<string, USVTimeSeriesCache>,
+        cameraFrameByUsvId: {} as Record<string, CameraFrameCache>,
         trendMaxPoints: 3600,
         logContent: '' as string
     }),
@@ -129,6 +136,12 @@ export const useAppStore = defineStore('app', {
         },
         clearTimeSeriesCache(usvId: string) {
             delete this.timeSeriesByUsvId[usvId];
+        },
+        updateCameraFrame(usvId: string, frame: CameraFrameCache) {
+            this.cameraFrameByUsvId[usvId] = frame;
+        },
+        clearCameraFrame(usvId: string) {
+            delete this.cameraFrameByUsvId[usvId];
         }
     }
 })

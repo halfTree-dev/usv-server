@@ -1,0 +1,4 @@
+{
+    "camera_topic": "usv/camera/+",
+    "camera_command_topic": "usv/command/+"
+}
