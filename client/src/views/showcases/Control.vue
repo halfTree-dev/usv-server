@@ -52,6 +52,10 @@
       <section v-else-if="mode === 'keyboard'">
         <h4>键盘控制模式</h4>
         <p>按键说明：W/S（两个电机同时增减），A/D（两个电机相反变化），Space（电机速度清零）</p>
+        <div class="control-center speed-config-row">
+          <label>推进速度: <input v-model.number="keyboardThrottleSpeed" type="number" min="0" max="100" step="1" /></label>
+          <label>转向速度: <input v-model.number="keyboardTurnSpeed" type="number" min="0" max="100" step="1" /></label>
+        </div>
         <div class="control-center">
           <label>电机1目标转速: {{ keyboardMotor1 }}</label>
           <progress :value="keyboardMotor1 + 100" max="200"></progress>
@@ -112,8 +116,8 @@ const isLockedByOther = computed(() => store.isLockedByOther);
 const pressedKeys = new Set<string>();
 const keySet = new Set(['w', 'a', 's', 'd', 'space']);
 const maxSpeed = 100;
-const keyboardThrottleSpeed = 60;
-const keyboardTurnSpeed = 40;
+const keyboardThrottleSpeed = ref(20);
+const keyboardTurnSpeed = ref(15);
 const gamepadDeadzone = 0.15;
 const controlTickMs = 100;
 
@@ -171,8 +175,8 @@ function computeKeyboardTargets() {
   const throttle = (pressedKeys.has('w') ? 1 : 0) - (pressedKeys.has('s') ? 1 : 0);
   const turn = (pressedKeys.has('d') ? 1 : 0) - (pressedKeys.has('a') ? 1 : 0);
   return {
-    motor1: clampSpeed(throttle * keyboardThrottleSpeed + turn * keyboardTurnSpeed),
-    motor2: clampSpeed(throttle * keyboardThrottleSpeed - turn * keyboardTurnSpeed)
+    motor1: clampSpeed(throttle * keyboardThrottleSpeed.value + turn * keyboardTurnSpeed.value),
+    motor2: clampSpeed(throttle * keyboardThrottleSpeed.value - turn * keyboardTurnSpeed.value)
   };
 }
 
@@ -299,6 +303,17 @@ watch(mode, (newMode, oldMode) => {
   if ((oldMode === 'keyboard' || oldMode === 'gamepad') && newMode !== oldMode) {
     sendMotorCommand(0, 0, true);
   }
+});
+
+// 键盘推进/转向速度约束：0-100 的整数，且两者之和不超过 100
+watch(keyboardThrottleSpeed, (value) => {
+  const clamped = Math.max(0, Math.min(maxSpeed, Math.trunc(Number(value) || 0)));
+  keyboardThrottleSpeed.value = Math.min(clamped, maxSpeed - keyboardTurnSpeed.value);
+});
+
+watch(keyboardTurnSpeed, (value) => {
+  const clamped = Math.max(0, Math.min(maxSpeed, Math.trunc(Number(value) || 0)));
+  keyboardTurnSpeed.value = Math.min(clamped, maxSpeed - keyboardThrottleSpeed.value);
 });
 
 onMounted(() => {
