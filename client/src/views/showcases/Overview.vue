@@ -28,14 +28,6 @@
         <div class="data-item">海拔高度: {{ gnssData.altitude }}</div>
       </div>
     </section>
-
-    <section v-if="batteryData">
-      <h3>电池状态</h3>
-      <div class="data-grid">
-        <div class="data-item">电池1 SOC: {{ batteryData.battery1.soc }}%</div>
-        <div class="data-item">电池2 SOC: {{ batteryData.battery2.soc }}%</div>
-      </div>
-    </section>
   </div>
 </template>
 
@@ -47,7 +39,6 @@ const store = useAppStore();
 
 const motorData = computed(() => store.currentUsvData?.motorData);
 const gnssData = computed(() => store.currentUsvData?.gnssData);
-const batteryData = computed(() => store.currentUsvData?.batteryData);
 
 const lastUpdateDate = computed(() => {
     return (store.currentUsvData && store.currentUsvData.lastUpdateTime) ? new Date(store.currentUsvData.lastUpdateTime).toLocaleString() : '暂无数据';

@@ -137,9 +137,10 @@ function sendMotorCommand(motor1: number, motor2: number, force = false) {
   if (!isControlActive.value) return;
   if (!force && motor1 === lastSentMotor1 && motor2 === lastSentMotor2) return;
 
+  // 内部使用 -100 到 100 的范围进行显示和交互，发送时归一化到 -1 到 1
   getSocketClient()?.sendUserCommand(route.params.id as string, 'motor_control', {
-    motor1_set_speed: motor1,
-    motor2_set_speed: motor2
+    motor1_set_speed: motor1 / maxSpeed,
+    motor2_set_speed: motor2 / maxSpeed
   });
 
   lastSentMotor1 = motor1;

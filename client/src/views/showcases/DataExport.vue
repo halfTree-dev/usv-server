@@ -13,16 +13,6 @@
         y-axis-name="转速"
         :series="motor2ActualSeries"
       />
-      <LineTrendChart
-        title="电池1 SOC 趋势"
-        y-axis-name="SOC(%)"
-        :series="battery1Series"
-      />
-      <LineTrendChart
-        title="电池2 SOC 趋势"
-        y-axis-name="SOC(%)"
-        :series="battery2Series"
-      />
     </div>
   </div>
   <div class="actions-row">
@@ -59,16 +49,6 @@ const motor2ActualSeries = computed(() => {
     ];
 });
 
-const battery1Series = computed(() => {
-    const cache = store.timeSeriesByUsvId[usvId.value];
-    return [{ name: 'SOC', points: cache?.battery.battery1Soc ?? [] }];
-});
-
-const battery2Series = computed(() => {
-    const cache = store.timeSeriesByUsvId[usvId.value];
-    return [{ name: 'SOC', points: cache?.battery.battery2Soc ?? [] }];
-});
-
 function requestRecordedData() {
     store.clearTimeSeriesCache(usvId.value);
     getSocketClient()?.requestRecordedData(usvId.value);
@@ -99,8 +79,6 @@ function buildCsvRows(cache: USVTimeSeriesCache) {
   appendRows('motor.motor1ActualSpeed', cache.motor.motor1ActualSpeed);
   appendRows('motor.motor2SetSpeed', cache.motor.motor2SetSpeed);
   appendRows('motor.motor2ActualSpeed', cache.motor.motor2ActualSpeed);
-  appendRows('battery.battery1Soc', cache.battery.battery1Soc);
-  appendRows('battery.battery2Soc', cache.battery.battery2Soc);
 
   rows.sort((a, b) => a.timestamp - b.timestamp);
   return rows;

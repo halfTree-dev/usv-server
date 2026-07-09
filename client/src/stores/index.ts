@@ -17,14 +17,8 @@ export interface MotorTrendCache {
     motor2ActualSpeed: TrendPoint[];
 }
 
-export interface BatteryTrendCache {
-    battery1Soc: TrendPoint[];
-    battery2Soc: TrendPoint[];
-}
-
 export interface USVTimeSeriesCache {
     motor: MotorTrendCache;
-    battery: BatteryTrendCache;
 }
 
 function createEmptySeriesCache(): USVTimeSeriesCache {
@@ -34,10 +28,6 @@ function createEmptySeriesCache(): USVTimeSeriesCache {
             motor1ActualSpeed: [],
             motor2SetSpeed: [],
             motor2ActualSpeed: []
-        },
-        battery: {
-            battery1Soc: [],
-            battery2Soc: []
         }
     };
 }
@@ -104,23 +94,10 @@ export const useAppStore = defineStore('app', {
                 pushPoint(cache.motor.motor2ActualSpeed, { timestamp, value: motorData.motor2.actual_speed }, maxPoints);
             }
         },
-        appendBatteryTrend(usvId: string, timestamp: number, batteryData: any) {
-            if (!batteryData) return;
-            const cache = this.ensureTimeSeriesCache(usvId);
-            const maxPoints = this.trendMaxPoints;
-
-            if (typeof batteryData.battery1?.soc === 'number') {
-                pushPoint(cache.battery.battery1Soc, { timestamp, value: batteryData.battery1.soc }, maxPoints);
-            }
-            if (typeof batteryData.battery2?.soc === 'number') {
-                pushPoint(cache.battery.battery2Soc, { timestamp, value: batteryData.battery2.soc }, maxPoints);
-            }
-        },
         appendTrendsFromStatus(usvId: string, statusData: any) {
             if (!statusData) return;
             const timestamp = typeof statusData.lastUpdateTime === 'number' ? statusData.lastUpdateTime : Date.now();
             this.appendMotorTrend(usvId, timestamp, statusData.motorData);
-            this.appendBatteryTrend(usvId, timestamp, statusData.batteryData);
         },
         updateRecordedData(usvId: string, data: USVTimeSeriesCache) {
             this.timeSeriesByUsvId[usvId] = data;

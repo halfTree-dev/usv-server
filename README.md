@@ -17,7 +17,6 @@
 无人船的一些数据是需要持久化存储的，现阶段计划储存的数据包括
 - 无人船的 GNSS 数据随时间的变化
 - 无人船的两个电机的转速随时间的变化
-- 无人船的电池电量随时间的变化
 该部分数据将被储存在 CSV 文件中，采用时间戳作为键，数据对象作为值的格式进行存储。
 
 ## 用户界面
@@ -36,24 +35,33 @@
 
 > 注：上述提及的时间采用 UNIX 时间戳
 
-## MQTT 通信格式
-- 无人船广播自己的 ID 时，发送的是一个 Json 对象
-```json
-{
-    "action_type": "register",
-    "client_id": "无人船的唯一标识符",
-    "timestamp": "广播的时间戳"
-}
-```
+## MQTT 通信规定
 
-- 向无人船发送看门狗心跳消息时，发送的是一个 Json 对象
+### 服务器向无人船发送
+
+服务器向无人船发送控制命令时，发送的是一个 Json 对象
 ```json
 {
-    "action_type": "watchdog_heartbeat",
+    "action_type": "control_command",
     "client_id": "无人船的唯一标识符",
-    "timestamp": "发送的时间戳"
+    "timestamp": "发送的时间戳",
+    "command": "待处理的控制命令对象"
 }
 ```
+其中 `command` 对象的格式如下，由 `command_type` 字段和一个或多个参数字段组成，`command_type` 字段用于指明控制命令的类型，而参数字段则根据不同的 `command_type` 而有所不同。
+```json
+{
+    "command_type": "motor_control",
+    "parameters": {
+        "motor1_set_speed": 0,
+        "motor2_set_speed": 0
+    }
+}
+```
+目前支持的命令有
+- `motor_control`：用于控制无人船的电机，参数包括 `motor1_set_speed` 和 `motor2_set_speed`，分别用于设置两个电机的目标转速。
+
+### 无人船向服务器发送
 
 - 无人船发送它的状态时，发送的是一个 Json 对象
 ```json
@@ -66,9 +74,6 @@
 ```
 其中 `data` 对象的格式如下
 ```json
-
-
-
 {
     "motorData": {
         "started": false,
@@ -92,90 +97,10 @@
         "satellites": 0,
         "hdop": 0,
         "altitude": 0,
-    },
-    "batteryData": {
-        "battery1": {
-            "soc": 0
-        },
-        "battery2": {
-            "soc": 0
-        }
     }
 }
 ```
-`data` 可以包含上述三个对象中的一个或多个，且其中的字段可以包含一个或多个，以无需每次都发起全量更新。
 
-注意，同步到前端时，JS 对象的格式如下
-```ts
-export class USVStatus {
-    public motorData: object;
-    public gnssData: object;
-    public batteryData: object;
-
-    public lastUpdateTime: number;
-
-    constructor() {
-        this.motorData = {
-            "started": false,
-            "motor1": {
-                "set_speed": 0,
-                "actual_speed": 0
-            },
-            "motor2": {
-                "set_speed": 0,
-                "actual_speed": 0
-            }
-        };
-        this.gnssData = {
-            // $GPGGA
-            "utc_time": "",
-            "latitude": "",
-            "latitude_dir": "",
-            "longitude": "",
-            "longitude_dir": "",
-            "gps_status": 0,
-            "satellites": 0,
-            "hdop": 0,
-            "altitude": 0,
-        };
-        this.batteryData = {
-            "battery1": {
-                "soc": 0
-            },
-            "battery2": {
-                "soc": 0
-            }
-        };
-        this.lastUpdateTime = 0;
-    }
-}
-```
-注意其中变量名采用了驼峰命名法，并且在前端接收时会将下划线命名法转换为驼峰命名法。
-
-
-- 向无人船发送控制命令时，发送的是一个 Json 对象
-```json
-{
-    "action_type": "control_command",
-    "client_id": "无人船的唯一标识符",
-    "timestamp": "发送的时间戳",
-    "command": "待处理的控制命令对象"
-}
-```
-其中 `command` 对象的格式如下，由 `command_type` 字段和一个或多个参数字段组成，`command_type` 字段用于指明控制命令的类型，而参数字段则根据不同的 `command_type` 而有所不同。
-```json
-{
-    "command_type": "motor_control",
-    "parameters": {
-        "motor1_set_speed": 0,
-        "motor2_set_speed": 0
-    }
-}
-```
-目前支持的命令有
-- `motor_control`：用于控制无人船的电机，参数包括 `motor1_set_speed` 和 `motor2_set_speed`，分别用于设置两个电机的目标转速。
-
-> 敬请期待...
 
 ## 用户控制板界面的组成部分
 以下是各个部分的设计细节
@@ -194,23 +119,24 @@ export class USVStatus {
     - 处于手柄控制时
         两个速度指示条，取值为 -100 到 100，分别用于显示两个电机的目标转速；用户通过操作手柄来改变两个电机的目标转速；另附一个发送转速按钮，用于发送当前设置的转速命令；
         另附一个停止按钮，用于发送一个特殊的命令，使两个电机的目标转速都设置为 0；
+    注意：最终发送的速度将归一化到 -1 到 1。
+
 - 电机 Motor
     电机状态（是否启动，两个电机设置转速和实际转速）；
     预留两个转速-时间折线绘图区域，用于展示两个电机的转速随时间的变化；
     预留一个按钮，用于导出电机数据随时间变化的 CSV 文件；
-- 电池 Battery
-    电池状态（两个电池的 SOC）；
-    预留两个 SOC-时间折线绘图区域，用于展示两个电池的 SOC 随时间的变化；
-    预留一个按钮，用于导出电池数据随时间变化的 CSV 文件
+
 - GNSS
     GNSS 状态（UTC 时间、经纬度、GPS 定位状态、卫星数量、HDOP、海拔高度）；
     预留一个 GPS 地图绘制区域，用于展示无人船的 GPS 位置；
     预留一个按钮，用于导出 GNSS 数据随时间变化的 CSV 文件
+
 - 日志 Log
     预留一个日志显示区域，用于展示无人船的状态更新日志和控制命令日志；
     预留一个按钮，用于导出日志数据随时间变化的 CSV 文件
     预留一个按钮，用于清空日志显示区域
     预留一个按钮，在日志等级之间进行切换，例如 DEBUG、INFO、WARN、ERROR 等，以控制显示哪些等级的日志
+
 - 数据导出 Data Export
     预留一个按钮，请求历史数据，用于从后端获取该无人船的历史数据，并同步到前端图表。
     预留一个按钮，用于导出所有数据随时间变化的 CSV 文件
